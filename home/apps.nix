@@ -1,5 +1,52 @@
-{pkgs, config, ...}: {
+{pkgs, config, lib, ...}: let
+  alacrittyTheme = "${pkgs.alacritty-theme}/share/alacritty-theme";
+  zellijAdaptive = pkgs.writeShellApplication {
+    name = "zellij-adaptive";
+    text = ''
+      config=$(mktemp "''${TMPDIR:-/tmp}/zellij-config.XXXXXX")
+      trap 'rm -f "$config"' EXIT
+      ${pkgs.coreutils}/bin/cp "$HOME/.config/zellij/config.kdl" "$config"
+      if /usr/bin/defaults read -g AppleInterfaceStyle 2>/dev/null | /usr/bin/grep -q Dark; then
+        echo 'theme "everforest-dark"' >> "$config"
+      else
+        echo 'theme "everforest-light"' >> "$config"
+      fi
+      ZELLIJ_CONFIG_FILE="$config" ${pkgs.zellij}/bin/zellij "$@"
+    '';
+  };
+  themeSwitch = pkgs.writeShellScript "everforest-theme-switch" ''
+    sleep 1
+    if /usr/bin/defaults read -g AppleInterfaceStyle 2>/dev/null | /usr/bin/grep -q Dark; then
+      ${pkgs.coreutils}/bin/cp --remove-destination ${alacrittyTheme}/everforest_dark_medium.toml "$HOME/.config/alacritty/everforest.toml"
+      ${pkgs.alacritty}/bin/alacritty msg config -w -1 \
+        'colors.primary.background="#2d353b"' 'colors.primary.foreground="#d3c6aa"' \
+        'colors.normal.black="#475258"' 'colors.normal.red="#e67e80"' 'colors.normal.green="#a7c080"' 'colors.normal.yellow="#dbbc7f"' 'colors.normal.blue="#7fbbb3"' 'colors.normal.magenta="#d699b6"' 'colors.normal.cyan="#83c092"' 'colors.normal.white="#d3c6aa"' \
+        'colors.bright.black="#475258"' 'colors.bright.red="#e67e80"' 'colors.bright.green="#a7c080"' 'colors.bright.yellow="#dbbc7f"' 'colors.bright.blue="#7fbbb3"' 'colors.bright.magenta="#d699b6"' 'colors.bright.cyan="#83c092"' 'colors.bright.white="#d3c6aa"' \
+        'colors.selection.background="#543a48"' 'colors.selection.text="#d3c6aa"' \
+        'colors.search.matches.background="#a7c080"' 'colors.search.matches.foreground="#2d353b"' \
+        'colors.search.focused_match.background="#e67e80"' 'colors.search.focused_match.foreground="#2d353b"' 2>/dev/null || true
+      ${pkgs.fish}/bin/fish -c 'set -U fish_theme_mode dark'
+      ${pkgs.zellij}/bin/zellij list-sessions | ${pkgs.gnugrep}/bin/grep -v EXITED | ${pkgs.gnused}/bin/sed 's/\x1b\[[0-9;]*m//g' | ${pkgs.gawk}/bin/awk '{print $1}' | while read -r session; do
+        ${pkgs.zellij}/bin/zellij --session "$session" action set-dark-theme 2>/dev/null || true
+      done
+    else
+      ${pkgs.coreutils}/bin/cp --remove-destination ${alacrittyTheme}/everforest_light_soft.toml "$HOME/.config/alacritty/everforest.toml"
+      ${pkgs.alacritty}/bin/alacritty msg config -w -1 \
+        'colors.primary.background="#f3ead3"' 'colors.primary.foreground="#5c6a72"' \
+        'colors.normal.black="#5c6a72"' 'colors.normal.red="#f85552"' 'colors.normal.green="#8da101"' 'colors.normal.yellow="#dfa000"' 'colors.normal.blue="#3a94c5"' 'colors.normal.magenta="#df69ba"' 'colors.normal.cyan="#35a77c"' 'colors.normal.white="#d8d3ba"' \
+        'colors.bright.black="#5c6a72"' 'colors.bright.red="#f85552"' 'colors.bright.green="#8da101"' 'colors.bright.yellow="#dfa000"' 'colors.bright.blue="#3a94c5"' 'colors.bright.magenta="#df69ba"' 'colors.bright.cyan="#35a77c"' 'colors.bright.white="#d8d3ba"' \
+        'colors.selection.background="#e1e4bd"' 'colors.selection.text="#5c6a72"' \
+        'colors.search.matches.background="#8da101"' 'colors.search.matches.foreground="#f3ead3"' \
+        'colors.search.focused_match.background="#f85552"' 'colors.search.focused_match.foreground="#f3ead3"' 2>/dev/null || true
+      ${pkgs.fish}/bin/fish -c 'set -U fish_theme_mode light'
+      ${pkgs.zellij}/bin/zellij list-sessions | ${pkgs.gnugrep}/bin/grep -v EXITED | ${pkgs.gnused}/bin/sed 's/\x1b\[[0-9;]*m//g' | ${pkgs.gawk}/bin/awk '{print $1}' | while read -r session; do
+        ${pkgs.zellij}/bin/zellij --session "$session" action set-light-theme 2>/dev/null || true
+      done
+    fi
+  '';
+in { 
   home.packages = with pkgs; [
+    zellijAdaptive
     wget
     ripgrep
     httpie
@@ -33,6 +80,7 @@
     go-task
     harper
     opencode
+    herdr
   ];
 
   programs.direnv.enable = true;
@@ -65,7 +113,10 @@
     attachExistingSession = false;
     exitShellOnExit = false;
 
-    settings.theme = "gruvbox-dark";
+    settings = {
+      theme_dark = "everforest-dark";
+      theme_light = "everforest-light";
+    };
 
     extraConfig = ''
       show_startup_tips false
@@ -99,7 +150,7 @@
   };
 
   programs.wezterm = {
-    enable = true;
+    enable = false;
     extraConfig = ''
       local wezterm = require 'wezterm';
       local tabline = wezterm.plugin.require("https://github.com/michaelbrusegard/tabline.wez");
@@ -194,8 +245,9 @@
 
   programs.alacritty = {
     enable = true;
-    theme = "gruvbox_dark";
+    theme = null;
     settings = {
+      general.import = [ "~/.config/alacritty/everforest.toml" ];
       terminal = {
         shell = {
           program = "${pkgs.fish}/bin/fish";
@@ -203,7 +255,7 @@
             "--login"
             "--interactive"
             "--init-command"
-            "zellij attach --create"
+            "${pkgs.herdr}/bin/herdr"
           ];
         };
       };
@@ -227,7 +279,7 @@
       cursor = {
         style = {
           shape = "Block";
-          blinking = "Off";
+          blinking = "Never";
         };
         unfocused_hollow = false;
       };
@@ -316,7 +368,13 @@
       # `bind "Alt <n>"` catches it. macOS terminals don't forward Cmd to TUIs.
       # builtins.fromJSON is used because Nix strings have no \u escape, and a
       # literal "\\u001B" would be sent verbatim instead of as a real ESC byte.
-      keyboard.bindings = map (n: {
+      keyboard.bindings = [
+        {
+          key = "Enter";
+          mods = "Alt";
+          chars = builtins.fromJSON ''"\u001B[13;3u"'';
+        }
+      ] ++ map (n: {
         key = "Key${toString n}";
         mods = "Command";
         chars = builtins.fromJSON ''"\u001B${toString n}"'';
@@ -324,8 +382,21 @@
     };
   };
 
+  home.activation.alacrittyEverforestTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    $DRY_RUN_CMD ${pkgs.coreutils}/bin/cp --remove-destination ${alacrittyTheme}/everforest_dark_medium.toml "$HOME/.config/alacritty/everforest.toml"
+  '';
+
+  launchd.agents.everforest-theme = {
+    enable = true;
+    config = {
+      KeepAlive = true;
+      ProgramArguments = [ (lib.getExe pkgs.dark-mode-notify) "${themeSwitch}" ];
+      RunAtLoad = true;
+    };
+  };
+
   home.file.".config/ghostty/config".text = ''
-    theme = "GruvboxDarkHard"
+    theme = "light:Everforest Light - Soft,dark:Everforest Dark - Medium"
 
     font-family = "IosevkaTerm Nerd Font Mono"
     font-feature = "-calt"

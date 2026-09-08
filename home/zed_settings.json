@@ -7,6 +7,10 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "terminal": {
+    "font_family": "IosevkaTerm Nerd Font Mono",
+  },
+  "diff_view_style": "split",
   "markdown_preview_font_size": 14.0,
   "format_on_save": "on",
   "file_finder": {
@@ -26,12 +30,13 @@
     "dock": "right",
   },
   "git_panel": {
+    "group_by": "none",
     "dock": "left",
   },
   "theme": {
     "mode": "system",
-    "light": "Gruvbox Light",
-    "dark": "Gruvbox Dark",
+    "light": "Everforest Light Soft (material)",
+    "dark": "Everforest Dark Medium (material)",
   },
   "agent_servers": {
     "codex-acp": {
@@ -45,6 +50,9 @@
       "type": "registry",
     },
     "pi-acp": {
+      "default_config_options": {
+        "thought_level": "medium",
+      },
       "type": "registry",
     },
     "github-copilot": {
@@ -102,14 +110,14 @@
     "metrics": false,
     "diagnostics": false,
   },
-  "ui_font_family": "Iosevka",
+  "ui_font_family": "JetBrains Mono NL",
   "ui_font_features": {
     "calt": false,
     "clig": false,
     "liga": false,
   },
-  "buffer_font_family": "Iosevka",
-  "buffer_font_size": 13.0,
+  "buffer_font_family": "JetBrains Mono NL",
+  "buffer_font_size": 12.0,
   "buffer_line_height": "standard",
   "buffer_font_features": {
     "calt": false,

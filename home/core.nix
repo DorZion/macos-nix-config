@@ -14,8 +14,6 @@
 
     nixpkgs.source = pkgs.path;
 
-    colorscheme = "gruvbox";
-
     opts = {
       compatible = false;
 
@@ -191,10 +189,10 @@
       (pkgs.vimUtils.buildVimPlugin {
         name = "gruvbox";
         src = pkgs.fetchFromGitHub {
-            owner = "ellisonleao";
-            repo = "gruvbox.nvim";
-            rev = "a472496e1a4465a2dd574389dcf6cdb29af9bf1b";
-            hash = "sha256-dotM6G4JG1dC9/JwHDR+lg4bMv7zPVI9MgEqCgCGECQ=";
+          owner = "ellisonleao";
+          repo = "gruvbox.nvim";
+          rev = "a472496e1a4465a2dd574389dcf6cdb29af9bf1b";
+          hash = "sha256-dotM6G4JG1dC9/JwHDR+lg4bMv7zPVI9MgEqCgCGECQ=";
         };
       })
     ];
@@ -203,12 +201,13 @@
       enable = false;
       settings.flavour = "mocha";
     };
-    colorschemes.gruvbox = {
-      enable = false;
-      settings = {
-        contrast = "hard";
-      };
-    };
+    extraConfigLuaPre = ''
+      local dark = vim.fn.system({ "defaults", "read", "-g", "AppleInterfaceStyle" }):match("Dark")
+      vim.o.background = dark and "dark" or "light"
+      vim.g.everforest_background = dark and "medium" or "soft"
+    '';
+
+    colorschemes.everforest.enable = true;
     colorschemes.ayu = {
       enable = false;
     };

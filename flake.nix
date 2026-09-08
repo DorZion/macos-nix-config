@@ -77,6 +77,16 @@
               (old.patches or []);
           });
         })
+        # curl-cffi 0.15.0 omits the Darwin rpath for curl-impersonate.
+        (final: prev: {
+          python3Packages = prev.python3Packages.overrideScope (_: pyPrev: {
+            curl-cffi = pyPrev.curl-cffi.overrideAttrs (old: {
+              postFixup = (old.postFixup or "") + ''
+                install_name_tool -add_rpath ${prev.curl-impersonate}/lib "$out"/lib/python*/site-packages/curl_cffi/_wrapper.abi3.so
+              '';
+            });
+          });
+        })
 #        (final: prev: {
 #          opencode = inputs.opencode.packages.${final.system}.default;
 #        })

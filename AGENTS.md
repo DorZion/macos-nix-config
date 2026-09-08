@@ -1,20 +1,3 @@
-# CLAUDE.md
-
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
-## Build Commands
-
-```bash
-# Rebuild and switch to new configuration
-darwin-rebuild switch --flake .#MBP
-
-# Update all flake dependencies
-nix flake update
-
-# Update a specific input
-nix flake lock --update-input nixpkgs
-```
-
 ## Architecture
 
 This is a declarative macOS system configuration using Nix flakes, combining nix-darwin (system-level) and home-manager (user-level) configuration.
@@ -53,3 +36,4 @@ All inputs follow `nixpkgs-unstable`. Key frameworks:
 - nixvim: Nix-native Neovim configuration
 - nvf: Alternative Neovim framework
 - catppuccin: Color schemes
+

@@ -73,6 +73,8 @@
       # Use the build-time home.username instead of the runtime (broken) $USER.
       fish_add_path --prepend /etc/profiles/per-user/${config.home.username}/bin
 
+      fish_add_path ~/.bun/bin
+
       #source ${pkgs.asdf-vm}/share/asdf-vm/asdf.fish
       #${pkgs.direnv}/bin/direnv hook fish | source
 
@@ -123,12 +125,57 @@
       # set -g fish_color_user brgreen
       # set -g fish_color_valid_path --underline
     '';
+    functions.theme_everforest = ''
+      set -l mode $argv[1]
+      set -l fg red orange yellow green aqua blue purple grey grey_light background background_alt selection search
+      if test "$mode" != light; and test "$mode" != dark
+        set mode light
+        if defaults read -g AppleInterfaceStyle 2>/dev/null | grep -q Dark
+          set mode dark
+        end
+      end
+
+      if test "$mode" = dark
+        set fg d3c6aa; set red e67e80; set orange e69875; set yellow dbbc7f
+        set green a7c080; set aqua 83c092; set blue 7fbbb3; set purple d699b6
+        set grey 7a8478; set grey_light 859289; set background 2d353b
+        set background_alt 343f44; set selection 543a48; set search 4d4c43
+      else
+        set fg 5c6a72; set red f85552; set orange f57d26; set yellow dfa000
+        set green 8da101; set aqua 35a77c; set blue 3a94c5; set purple df69ba
+        set grey a6b0a0; set grey_light 939f91; set background f3ead3
+        set background_alt eae4ca; set selection e1e4bd; set search f1e4c5
+      end
+
+      set -g fish_color_normal $fg; set -g fish_color_command $green
+      set -g fish_color_builtin $blue; set -g fish_color_function $aqua; set -g fish_color_keyword $red
+      set -g fish_color_quote $yellow; set -g fish_color_redirection $aqua; set -g fish_color_end $orange
+      set -g fish_color_error $red; set -g fish_color_param $fg; set -g fish_color_option $blue
+      set -g fish_color_comment $grey; set -g fish_color_selection $fg --background=$selection
+      set -g fish_color_operator $aqua; set -g fish_color_escape $orange; set -g fish_color_autosuggestion $grey
+      set -g fish_color_cancel $red --reverse; set -g fish_color_search_match $fg --background=$search
+      set -g fish_color_history_current --bold; set -g fish_color_valid_path --underline
+      set -g fish_color_cwd $aqua; set -g fish_color_cwd_root $red; set -g fish_color_user $green
+      set -g fish_color_host $blue; set -g fish_color_host_remote $purple; set -g fish_color_status $red
+      set -g fish_pager_color_progress $grey_light --background=$background_alt
+      set -g fish_pager_color_background --background=$background; set -g fish_pager_color_prefix $aqua
+      set -g fish_pager_color_completion $fg; set -g fish_pager_color_description $grey
+      set -g fish_pager_color_secondary_background --background=$background_alt
+      set -g fish_pager_color_secondary_prefix $aqua; set -g fish_pager_color_secondary_completion $fg
+      set -g fish_pager_color_secondary_description $grey_light; set -g fish_pager_color_selected_background --background=$selection
+      set -g fish_pager_color_selected_prefix $yellow; set -g fish_pager_color_selected_completion $fg
+      set -g fish_pager_color_selected_description $grey_light
+    '';
     interactiveShellInit = ''
-      theme_gruvbox dark
+      function __theme_everforest_sync --on-variable fish_theme_mode
+        theme_everforest $fish_theme_mode
+      end
+      theme_everforest
     '';
     shellAliases = {
       vim = "nvim";
       k = "kubectl";
+      zellij = "zellij-adaptive";
     };
   };
   programs.starship = {
