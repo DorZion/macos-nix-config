@@ -45,6 +45,7 @@
     };
     mac-app-util = {
       url = "github:hraban/mac-app-util";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     #opencode = {
     #  url = "github:anomalyco/opencode/dev";
