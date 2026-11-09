@@ -161,6 +161,7 @@ in {
 
       return {
         font = wezterm.font_with_fallback {
+          "JetBrainsMono Nerd Font Mono",
           "IosevkaTerm Nerd Font Mono",
           "Monaspace Krypton",
           "Monaspace Neon",
@@ -202,7 +203,7 @@ in {
       "--listen-on=unix:/tmp/kitty-socket"
     ];
     font = {
-      name = "IosevkaTerm Nerd Font Mono";
+      name = "JetBrainsMono Nerd Font Mono";
     };
     themeFile = "Monokai";
 
@@ -261,16 +262,16 @@ in {
       };
       font = {
         normal = {
-          family = "IosevkaTerm Nerd Font Mono";
+          family = "JetBrainsMono Nerd Font Mono";
           style = "Regular";
         };
         bold = {
-          family = "IosevkaTerm Nerd Font Mono";
+          family = "JetBrainsMono Nerd Font Mono";
         };
         italic = {
-          family = "IosevkaTerm Nerd Font Mono";
+          family = "JetBrainsMono Nerd Font Mono";
         };
-        size = 13.0;
+        size = 12.0;
         builtin_box_drawing = true;
       };
 
@@ -398,7 +399,8 @@ in {
   home.file.".config/ghostty/config".text = ''
     theme = "light:Everforest Light - Soft,dark:Everforest Dark - Medium"
 
-    font-family = "IosevkaTerm Nerd Font Mono"
+    font-family = "JetBrainsMono Nerd Font Mono"
+    font-size = 12
     font-feature = "-calt"
     font-feature = "-clig"
     font-feature = "-liga"

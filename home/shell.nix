@@ -68,15 +68,9 @@
 
       fish_add_path /opt/homebrew/bin
       fish_add_path ~/.local/bin
-      # ponytail: macOS session $USER resolves to the corporate SSO identity (dor@noma.security),
-      # not the local short name, so nix-darwin's $USER-based per-user PATH entry is wrong.
-      # Use the build-time home.username instead of the runtime (broken) $USER.
       fish_add_path --prepend /etc/profiles/per-user/${config.home.username}/bin
 
       fish_add_path ~/.bun/bin
-
-      #source ${pkgs.asdf-vm}/share/asdf-vm/asdf.fish
-      #${pkgs.direnv}/bin/direnv hook fish | source
 
       if test -d (brew --prefix)"/share/fish/completions"
           set -p fish_complete_path (brew --prefix)/share/fish/completions
@@ -97,33 +91,8 @@
       set --universal pure_enable_single_line_prompt true
       set --universal pure_show_subsecond_command_duration true
 
-      #fish_config theme choose "fish default"
-      
-      #fish_config theme choose "nord"
-
-      #fish_config theme choose "ayu Dark"
-
-      # set -g fish_color_autosuggestion '555'  'brblack'
-      # set -g fish_color_cancel -r
-      # set -g fish_color_command --bold
-      # set -g fish_color_comment red
-      # set -g fish_color_cwd green
-      # set -g fish_color_cwd_root red
-      # set -g fish_color_end brmagenta
-      # set -g fish_color_error brred
-      # set -g fish_color_escape 'bryellow'  '--bold'
-      # set -g fish_color_history_current --bold
-      # set -g fish_color_host normal
-      # set -g fish_color_match --background=brblue
-      # set -g fish_color_normal normal
-      # set -g fish_color_operator bryellow
-      # set -g fish_color_param cyan
-      # set -g fish_color_quote yellow
-      # set -g fish_color_redirection brblue
-      # set -g fish_color_search_match 'bryellow'  '--background=brblack'
-      # set -g fish_color_selection 'white'  '--bold'  '--background=brblack'
-      # set -g fish_color_user brgreen
-      # set -g fish_color_valid_path --underline
+      set -g LANG en_US.UTF-8
+      set -g LC_CTYPE en_US.UTF-8
     '';
     functions.theme_everforest = ''
       set -l mode $argv[1]
