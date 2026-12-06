@@ -7,11 +7,13 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "markdown_preview": {
+    "font_size": 14.0,
+  },
   "terminal": {
-    "font_family": "IosevkaTerm Nerd Font Mono",
+    "font_family": "JetBrains Mono NL",
   },
   "diff_view_style": "split",
-  "markdown_preview_font_size": 14.0,
   "format_on_save": "on",
   "file_finder": {
     "modal_max_width": "large",
@@ -87,7 +89,9 @@
   "restore_on_startup": "last_session",
   "show_edit_predictions": true,
   "agent": {
-    "sidebar_side": "right",
+    "threads_sidebar": {
+      "position": "right",
+    },
     "dock": "right",
     "play_sound_when_agent_done": "always",
     "inline_assistant_model": {
